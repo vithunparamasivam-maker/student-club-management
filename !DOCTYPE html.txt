@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clubroom – student club management</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎟️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F5F9;--surface:#fff;--ink:#14213D;--muted:#5B6578;--line:#D8DDE8;--accent:#FFC72C;--accent-ink:#14213D;--teal:#0B8A8C;--danger:#B3261E;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree","Segoe UI",system-ui,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1626;--surface:#18223A;--ink:#EEF1F8;--muted:#9AA5BD;--line:#2B3856;--teal:#35C2C4;--danger:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1626;--surface:#18223A;--ink:#EEF1F8;--muted:#9AA5BD;--line:#2B3856;--teal:#35C2C4;--danger:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font:800 14px var(--display);color:var(--muted)}
+#club{font:800 clamp(28px,6vw,44px)/1.05 var(--display);background:none;border:0;border-bottom:2px dashed transparent;color:var(--ink);width:100%;max-width:520px;padding:2px 0}
+#club:hover,#club:focus{border-bottom-color:var(--line);outline:none}
+.summary{color:var(--muted);font-size:15px}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+nav button{font:600 16px var(--body);background:none;border:0;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+.add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+input,select,textarea{font:400 16px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.add input,.add select{flex:1 1 150px}
+.add textarea{flex:1 1 100%;min-height:70px;resize:vertical}
+.btn{font:600 16px var(--body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 11px;font:500 14px var(--body);cursor:pointer}
+.ghost.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.ghost.del{color:var(--danger)}
+.search{width:100%;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.row .who{flex:1;min-width:0}.row b{display:block;font-weight:600}.row small{color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px var(--display);flex:none}
+.ticket{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;position:relative}
+.ticket.past{opacity:.55}
+.stub{width:92px;flex:none;background:var(--accent);color:var(--accent-ink);border-radius:11px 0 0 11px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);padding:12px 6px;border-right:2px dashed var(--ink)}
+.stub span{font-weight:700;font-size:14px}.stub strong{font-size:34px;line-height:1;font-weight:800}
+.ticket::before,.ticket::after{content:"";position:absolute;left:80px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ticket::before{top:-13px;clip-path:inset(50% 0 0 0)}.ticket::after{bottom:-13px;clip-path:inset(0 0 50% 0)}
+.tbody{flex:1;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tbody h3{margin:0;font:700 20px var(--display)}
+.tbody p{margin:0;color:var(--muted);font-size:15px}
+.tactions{display:flex;gap:8px;margin-top:4px;align-items:center;flex-wrap:wrap}
+.note{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.note p{margin:0 0 6px;white-space:pre-wrap}.note small{color:var(--muted)}
+.empty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+@media (max-width:520px){.stub{width:74px}.ticket::before,.ticket::after{left:62px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="brand">Clubroom</div><input id="club" aria-label="Club name" maxlength="50"></div>
+ <div class="summary" id="summary"></div>
+</header>
+<nav role="tablist">
+ <button role="tab" data-t="members" aria-selected="true">Members</button>
+ <button role="tab" data-t="events" aria-selected="false">Events</button>
+ <button role="tab" data-t="notices" aria-selected="false">Notices</button>
+</nav>
+
+<section class="panel on" id="members">
+ <form class="add" id="fm">
+  <input name="name" placeholder="Member name" required maxlength="40" aria-label="Member name">
+  <select name="role" aria-label="Role"><option>Member</option><option>President</option><option>Vice president</option><option>Treasurer</option><option>Secretary</option></select>
+  <button class="btn">Add member</button>
+ </form>
+ <input class="search" id="q" type="search" placeholder="Search members" aria-label="Search members">
+ <div id="mlist"></div>
+</section>
+
+<section class="panel" id="events">
+ <form class="add" id="fe">
+  <input name="title" placeholder="Event title" required maxlength="60" aria-label="Event title">
+  <input name="date" type="date" required aria-label="Event date">
+  <input name="place" placeholder="Location" maxlength="50" aria-label="Location">
+  <button class="btn">Add event</button>
+ </form>
+ <div id="elist"></div>
+</section>
+
+<section class="panel" id="notices">
+ <form class="add" id="fn">
+  <textarea name="text" placeholder="Write a notice for your members" required maxlength="400" aria-label="Notice"></textarea>
+  <button class="btn">Post notice</button>
+ </form>
+ <div id="nlist"></div>
+</section>
+</div>
+
+<script>
+const KEY="clubroom-v1";
+const today=new Date().toISOString().slice(0,10);
+let S={club:"Robotics Club",
+ members:[{id:1,name:"Priya Raman",role:"President",paid:true},{id:2,name:"Daniel Okafor",role:"Treasurer",paid:true},{id:3,name:"Mei Tanaka",role:"Member",paid:false},{id:4,name:"Lucas Ferreira",role:"Member",paid:true}],
+ events:[{id:1,title:"Build night: line-follower bots",date:"2026-12-04",place:"Workshop B2",going:9,joined:false},{id:2,title:"Winter showcase",date:"2026-12-18",place:"Student Union Hall",going:14,joined:false}],
+ notices:[{id:1,text:"Dues for this term are due by Friday. Pay the treasurer or bring cash to build night.",ts:Date.now()-86400000}]};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&p.members)S=p}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nid=a=>a.reduce((m,x)=>Math.max(m,x.id),0)+1;
+const ini=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+
+function render(){
+ $("club").value=S.club;
+ const up=S.events.filter(e=>e.date>=today).length,paid=S.members.filter(m=>m.paid).length;
+ $("summary").textContent=`${S.members.length} members, ${paid} paid dues, ${up} upcoming event${up===1?"":"s"}`;
+ const q=$("q").value.trim().toLowerCase();
+ const ms=S.members.filter(m=>m.name.toLowerCase().includes(q)||m.role.toLowerCase().includes(q));
+ $("mlist").innerHTML=ms.length?ms.map(m=>`<div class="row"><div class="avatar">${esc(ini(m.name))}</div><div class="who"><b>${esc(m.name)}</b><small>${esc(m.role)}</small></div>
+  <button class="ghost ${m.paid?"on":""}" data-act="paid" data-id="${m.id}" aria-pressed="${m.paid}">${m.paid?"Dues paid":"Dues unpaid"}</button>
+  <button class="ghost del" data-act="delm" data-id="${m.id}" aria-label="Remove ${esc(m.name)}">Remove</button></div>`).join(""):`<div class="empty">${S.members.length?"No members match your search.":"No members yet. Add your first member above."}</div>`;
+ const es=[...S.events].sort((a,b)=>a.date.localeCompare(b.date));
+ $("elist").innerHTML=es.length?es.map(e=>{const d=new Date(e.date+"T00:00:00");
+  return `<div class="ticket ${e.date<today?"past":""}"><div class="stub"><span>${d.toLocaleString("en",{month:"short"})}</span><strong>${d.getDate()}</strong></div>
+  <div class="tbody"><h3>${esc(e.title)}</h3><p>${esc(e.place||"Location to be announced")}${e.date<today?" · Ended":""}</p>
+  <div class="tactions"><button class="ghost ${e.joined?"on":""}" data-act="rsvp" data-id="${e.id}" aria-pressed="${e.joined}">${e.joined?"You’re going":"RSVP"}</button><small>${e.going} going</small>
+  <button class="ghost del" data-act="dele" data-id="${e.id}" aria-label="Delete ${esc(e.title)}">Delete</button></div></div></div>`}).join(""):`<div class="empty">No events yet. Add one above and members can RSVP.</div>`;
+ const ns=[...S.notices].sort((a,b)=>b.ts-a.ts);
+ $("nlist").innerHTML=ns.length?ns.map(n=>`<div class="note"><p>${esc(n.text)}</p><small>${new Date(n.ts).toLocaleDateString("en",{month:"short",day:"numeric"})}</small>
+  <button class="ghost del" style="float:right" data-act="deln" data-id="${n.id}">Delete</button></div>`).join(""):`<div class="empty">No notices yet. Post one to keep everyone in the loop.</div>`;
+}
+document.addEventListener("click",ev=>{
+ const t=ev.target.closest("[data-t]");
+ if(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b===t));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===t.dataset.t));return}
+ const b=ev.target.closest("[data-act]");if(!b)return;const id=+b.dataset.id,a=b.dataset.act;
+ if(a==="paid"){const m=S.members.find(x=>x.id===id);m.paid=!m.paid}
+ if(a==="delm")S.members=S.members.filter(x=>x.id!==id);
+ if(a==="rsvp"){const e=S.events.find(x=>x.id===id);e.joined=!e.joined;e.going+=e.joined?1:-1}
+ if(a==="dele")S.events=S.events.filter(x=>x.id!==id);
+ if(a==="deln")S.notices=S.notices.filter(x=>x.id!==id);
+ save();render();
+});
+$("fm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ S.members.push({id:nid(S.members),name:f.get("name").trim(),role:f.get("role"),paid:false});e.target.reset();save();render()});
+$("fe").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ S.events.push({id:nid(S.events),title:f.get("title").trim(),date:f.get("date"),place:f.get("place").trim(),going:0,joined:false});e.target.reset();save();render()});
+$("fn").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ S.notices.push({id:nid(S.notices),text:f.get("text").trim(),ts:Date.now()});e.target.reset();save();render()});
+$("q").addEventListener("input",render);
+$("club").addEventListener("input",e=>{S.club=e.target.value;save()});
+render();
+</script>
+</body>
+</html>
